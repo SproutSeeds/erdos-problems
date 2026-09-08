@@ -1,0 +1,59 @@
+name = "p23_cycle_background"
+version = "0.1.0"
+defaultTargets = ["P23CycleBackgroundSubmissionAudit"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.26.0"
+
+[[lean_lib]]
+name = "P23CycleBackgroundSubmission"
+roots = [
+  "GammaBicyclicArithmetic",
+  "P23ClassProfile",
+  "P23ClebschMenuTransport",
+  "P23ClebschTransport",
+  "P23CutL1",
+  "P23CutPerturbation",
+  "P23CycleBackground",
+  "P23CycleBackgroundData",
+  "P23CycleDefectArithmetic",
+  "P23FiveLayerArithmetic",
+  "P23FreeMassConeArithmetic",
+  "P23FreeMassConeKernel",
+  "P23FullStatement",
+  "P23GammaCertificate",
+  "P23LocalPhaseArithmetic",
+  "P23MaxCut",
+  "P23MycielskiBoundary",
+  "P23MycielskiCut",
+  "P23MycielskiFreeTwinExample",
+  "P23MycielskiFreeTwinMass",
+  "P23MycielskiFreeTwinOuter",
+  "P23MycielskiFreeTwinRobust",
+  "P23MycielskiMoment",
+  "P23MycielskiNormalForm",
+  "P23MycielskiPentagon",
+  "P23MycielskiResidual",
+  "P23MycielskiSeparated",
+  "P23MycielskiSpread",
+  "P23MycielskiSupport",
+  "P23MycielskiTemplate",
+  "P23MycielskiTwinLP",
+  "P23NonapexData",
+  "P23NonapexSplitKernel",
+  "P23QuadraticConeCertificate",
+  "P23QuadraticCutCertificate",
+  "P23SignedCutCertificate",
+  "P23SplitFamilyArithmetic",
+  "P23SplitFamilyCertificate",
+  "P23SplitMenu",
+  "P23SupportProjection",
+  "P23WeightedClebsch",
+  "P23WeightedCutMixture",
+  "P23WeightedNeighborhood",
+  "P23CycleBackgroundStatement",
+  "P23CycleBackgroundSubmission",
+  "P23CycleBackgroundSubmissionAudit",
+]

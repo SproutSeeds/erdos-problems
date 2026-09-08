@@ -1,0 +1,15 @@
+{
+  "corruptionsRejected": 3,
+  "exactCones": {
+    "continuousCones": 5,
+    "nonnegativeRemainderCoefficients": 45,
+    "ordinaryColumnRayBounds": 240,
+    "parentCoefficients": 45,
+    "reconstructionCoefficients": 45
+  },
+  "leanDataBound": true,
+  "preservedSourceFiles": 43,
+  "publicStatementBound": true,
+  "scope": "Complete real cycle/background family is proved by the Lean theorem; no full Problem23 claim.",
+  "status": "pass"
+}

@@ -1,0 +1,6 @@
+'Erdos23.clebschGraph_eq' depends on axioms: [propext, Quot.sound]
+'Erdos23.clebschMycielski_eq' depends on axioms: [propext, Quot.sound]
+'Erdos23.cycleBackgroundWeight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos23.original_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos23.cycle_background_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos.P23.CycleBackground.all_parameters_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
