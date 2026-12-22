@@ -1,0 +1,717 @@
+\documentclass[12pt,letterpaper]{article}
+\pdftrailerid{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,fancyhdr,xcolor}
+\usepackage[left=1.07in,right=1.07in,top=1.02in,bottom=1.03in,headheight=15pt]{geometry}
+\definecolor{pine}{HTML}{125748}
+\definecolor{muted}{HTML}{495F59}
+\usepackage[colorlinks=true,urlcolor=pine,linkcolor=pine]{hyperref}
+\hypersetup{pdftitle={Finite and asymptotic bounds for families avoiding sunflowers},pdfauthor={Cody Mitchell},pdfsubject={Extremal combinatorics, Erdős problem 857}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{pine}\small\textsc{Sunflower bounds \enspace / \enspace Erd\H os problem 857}}
+\fancyhead[R]{\color{muted}\small 21 December 2026}
+\fancyfoot[L]{\color{muted}\small\textsf{Preprint v1 \enspace / \enspace Lean 4.37.0}}
+\fancyfoot[R]{\color{pine}\thepage\enspace /\enspace 16}
+\renewcommand{\headrulewidth}{.25pt}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.035}
+\newcommand{\F}{\mathcal F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\topic}[2]{\pdfbookmark[1]{\texorpdfstring{#1}{#2}}{#2}{\huge\bfseries #1\par}\vspace{6pt}}
+\newcommand{\lab}[1]{{\color{pine}\bfseries #1\enspace}}
+\newcommand{\hook}[1]{\vfill{\color{muted}\small\textsf{Lean}\enspace\texttt{#1}\par}}
+\newcommand{\DF}{\href{https://www.alphaxiv.org/abs/2612.sunflower-problem-improved-bounds}{[DF]}}
+\raggedbottom
+\begin{document}
+\topic{Finite and asymptotic bounds\\[3pt] for families avoiding sunflowers}{Main results}
+{\large Cody Mitchell}\par
+\lab{Abstract.} Let $s_k(n)$ denote the largest number of distinct subsets
+of $n$ points containing no $k$ distinct members whose pairwise intersections
+all coincide. The common intersection may be empty. We refine the factor
+$n+1$ in Della Fiore's general bound \DF{} in two ways. For three petals
+we obtain a factor of $5/4$ for every $n$. For each fixed $k\ge3$, grouping
+partitions by blocks gives a factor below $1.15105$ for large $n$. Both
+results keep the exponential base of \DF{}.
+
+\lab{Theorem A.} Set
+\[
+ t=1/\sqrt3,\qquad z=t^3,\qquad q=1-2z,\qquad
+ \rho=q^{1/3},\qquad c_3=1+\rho=1.8504495064\ldots .
+\]
+For every $n\ge0$ and every family $\F$ counted by $s_3(n)$,
+\[
+ \boxed{\displaystyle |\F|\le\frac54 c_3^n.}
+ \qquad
+ \sum_{A\in\F}x^{|A|}\le \frac54(x+\rho)^n
+ \quad\left(x\ge\frac{t}{3\rho^2}\right). \tag{1}
+\]
+Here $x$ is real. Della Fiore's Theorem 2 gives $c_3^n$ for antichains
+and $(n+1)c_3^n$ for general families. Our estimate improves the latter
+expression for $n\ge1$. The proof combines two orders of polynomial
+separation with a probability estimate for hitting sets.
+
+\lab{Theorem B.} For each fixed $k\ge3$, let $c_k$ be the base in (9).
+Then
+\[
+ \limsup_{n\to\infty}\frac{s_k(n)}{c_k^n}<1.15105,\qquad
+ \limsup_{n\to\infty}\frac{s_3(n)}{c_3^n}<1.14302 .
+\]
+The argument gives a finite sum for each size. For three petals it also
+saves a factor of order $\sqrt M$ over the bound on page 8 when sets have
+size at most $M$ on at most $3M$ points.
+
+\lab{Explicit thresholds.} For three petals, the multiplier is below
+$1.21$ for $n\ge391\,200$, below $1.15$ for $n\ge3\,944\,000\,000$ and below
+$1.14302$ for $n\ge7.46\cdot10^{31}$. These starting sizes need not be optimal.
+
+\lab{Guide.} Pages 2 through 8 prove Theorem A. Pages 9 through 12 prove
+Theorem B. Pages 13 through 15 give finite examples and explicit thresholds.
+Page 16 records sources and verification.
+\hook{five\_fourths\_check, Five.weighted, Windows.block\_sp}
+\newpage
+\topic{1\quad Two orders and a local mean}{Two orders}
+Write $\mathcal I=\F[S,H]=\{X\in\F:S\subseteq X\subseteq H\}$. Identify sets with
+their binary vectors. For $A\in\mathcal I$, let $u$ and $d$ be the least degrees of
+rational polynomials taking value one on $A$ and zero on all other members
+of $\mathcal I$ of size at least $|A|$ and at most $|A|$, respectively. Both restrictions
+include ties. For $\beta=3169/5000$ use the score
+\[
+ w(A,S,H)=\frac{z^u+\beta z^d}{1+\beta}.
+\]
+For either degree $e\in\{u,d\}$, the number of members with $e\le j$ is at
+most $\sum_{i\le j}\binom{|H\setminus S|}{i}$. Indeed, the separators on those
+members have a triangular evaluation matrix with unit diagonal in the
+corresponding size order. They are linearly independent in the span of the
+squarefree monomials of degree at most $j$ on the free coordinates.
+Summing against the decreasing sequence $z^j$ by parts gives
+\[
+ \sum_{A\in\mathcal I} w(A,S,H)\le (1+z)^{|H\setminus S|}. \tag{2}
+\]
+\lab{Local target.} Fix $A\in\F$, $S\subseteq A$. Put $D=[n]\setminus A$,
+$N=|D|$, $m=|A\setminus S|$ and $p=\rho^{2N}t^m$. Form a random $R\subseteq D$
+by including each point independently with probability $1/3$. We will prove
+\[
+ \E V(R)\ge 4/5,\qquad V(R)=q^{N-|R|}w(A,S,A\cup R)/p. \tag{3}
+\]
+All normalizing factors are positive. For a fixed upper endpoint $H$ the
+probability that $A\cup R=H$ is $2^{n-|H|}/3^N$.
+
+\lab{Deduction of (1).} Set $M=3\rho^2$ and $a=xM-t\ge0$. Multiplication of
+(3) by $3^Np$ shows that $\sum_{H\supseteq A}(2q)^{n-|H|} w(A,S,H)$ is at
+least $(4/5)M^N t^m$. Multiply by $a^{|S|}$, sum over $A$ and $S\subseteq A$,
+then exchange the sums and apply (2). This gives
+\[
+ \frac45\sum_{A\in\F}(a+t)^{|A|} M^{n-|A|}
+ \ \le\ (a+2q+1+z)^n.
+\]
+The right side counts three choices per coordinate, in $S$, outside $H$, or
+in $H\setminus S$. Now $a+t=xM$ and $a+2q+1+z=(x+\rho)M$ since $t=3z$ and
+$\rho^3=q$. Divide by $M^n$. This is the weighted double count of \DF.
+\hook{Oriented.directional, Sunflower.master, Five.upper, Five.lower}
+\newpage
+\topic{2\quad The cost of larger sets}{Degree bounds}
+For $R\subseteq D$, consider the residual sets
+\[
+ \mathcal E_R=\{B\setminus A:B\in\F,\ A\subsetneq B\subseteq A\cup R\}.
+\]
+Let $\tau(R)$ be the minimum number of points meeting every member of
+$\mathcal E_R$, with value zero for the empty collection. The full collection
+$\mathcal E_D$ is intersecting. Two disjoint residuals would give two
+proper extensions which together with $A$ form a forbidden triple.
+
+Assign each point of $D$ independently and uniformly to one of three
+labeled parts $R_i$, allowing empty parts. Take $H_i=A\cup R_i$.
+Write $u_i,d_i,\tau_i$ for the corresponding degrees and costs.
+At most one $\tau_i$ is positive. We claim
+\[
+ \sum_i u_i\le m+\sum_i\tau_i,\qquad
+ d_j+\sum_{i\ne j}u_i\le m+\sum_{i\ne j}\tau_i\quad\text{for every }j. \tag{4}
+\]
+
+\lab{Proof.} In each slot take the upward size restriction used for $u_i$,
+except that we may use the downward restriction for a single $j$.
+For each upward slot choose a minimum hitting set $T_i\subseteq R_i$.
+In a downward slot set $T_j=\varnothing$. Use the polynomial
+\[
+ \prod_{a\in A\setminus S}\left(\sum_{i=1}^3 {\bf1}_{a\in X_i}-2\right)
+ \ \prod_i\prod_{a\in T_i}(1-{\bf1}_{a\in X_i}).
+\]
+On the product of the restricted intervals it is nonzero at $(A,A,A)$.
+If it survives elsewhere, every point occurs zero, one or three times.
+The three pairwise intersections agree, so two entries coincide. Their
+common value is a subset of $A$ by disjointness, and at least one occurrence is
+in an upward slot. It must be $A$. All entries now contain $A$. A downward
+slot must equal $A$ by size, and in an upward slot the hitting factors
+exclude every proper extension. This proves isolation.
+
+An isolating polynomial has degree at least the sum of the three individual
+separator degrees, by the product argument of \DF{}, Lemma 4. In each slot
+take a linear functional killing degrees below the minimum and detecting the
+point mass at $A$. Their tensor product kills every term of smaller total
+degree but detects the isolated tuple. Comparing degrees proves (4).
+\hook{Five.budget, Transfer.slot\_degree, Sunflower.sum\_sepDeg\_le}
+\newpage
+\topic{3\quad A probability inequality}{Probability}
+Use the law of $R$ from (3) and write $R^c=D\setminus R$. Define
+\[
+ C(0)=0,\quad C(1)=1,\quad C(j)=3\ (j\ge2).
+\]
+We need the estimate
+\[
+ \E C(\tau(R))=\Prb(\tau\ge1)+2\Prb(\tau\ge2)\le 1/3. \tag{5}
+\]
+\lab{A comparison of means.} Suppose $f$ is positive and $f(R\cup\{i\})\le
+4f(R)$ for each insertion, and $g$ is increasing, possibly signed. Then
+\[
+ \E[f(R)g(R)]\le \E f(R)\, \E g(R^c). \tag{6}
+\]
+Induct on $|D|$. The empty case is equality. Condition on absence and
+presence of the last point. Denote the means of $f$ on the two sections by
+$a,b$, and those of $g$ under complementary inclusion probabilities by
+$u,v$, in the same section order. Thus $b\le4a$ and $u\le v$. The induction
+hypothesis bounds the left side by $(2au+bv)/3$. The right side is
+$(2a+b)(u+2v)/9$. The difference is $(4a-b)(v-u)/9\ge0$.
+
+\lab{The weight.} Put $W(0)=1,\ W(1)=2,\ W(j)=8$ for $j\ge2$, and set
+\[
+ f(R)=W(\tau(R))/W(\tau(R^c)),\qquad I(R)={\bf1}_{\tau(R)>0}.
+\]
+An insertion increases $\tau$ by at most one, since every newly admitted
+residual contains the inserted point. The two complementary costs cannot
+both be positive. Consequently $f$ is increasing and grows by a factor
+at most four per insertion. A direct switch of the positive side must take
+$f$ from $1/2$ to $2$.
+
+Apply (6) to $g=-1/f$. Since $f(R^c)=1/f(R)$ we obtain
+$-1\le-(\E f)^2$, hence $\E f\le1$. Apply (6) again to $g=I$ to get
+$\E[f I]\le \E I(R^c)\le 1-\E I(R)$. Finally
+$3C(\tau)=(f+1)I$, which proves (5).
+
+\lab{Equality can occur.} Take $\F$ to consist of the empty set and the three
+pairs on three points, with $A=\varnothing$. No three form a sunflower.
+A random part needs one blocker when it contains two points and two blockers
+when it contains all three. Thus $\E C(\tau)=6/27+3/27=1/3$.
+\hook{Five.tail, Transfer.regular, Transfer.uncovered}
+
+\newpage
+\topic{4\quad Two remaining profiles}{Profiles}
+For a partition of $D$ let $V_i=V(R_i)$, $L_i=N-|R_i|$ and use
+\[
+ Z_i=V_i+0.159\big(3C(\tau_i)-1\big),\qquad
+ P_i=q^{L_i} z^{u_i}/p.
+\]
+The correction has nonpositive expectation for each slot, by (5).
+It is enough to lower bound the expected row mean $\sum_i Z_i/3$.
+Since $\sum_i L_i=2N$ and $p^3=q^{2N}z^m$,
+\[
+ \prod_i P_i=z^{\sum_i u_i-m},\qquad
+ V_i=P_i\,\frac{1+\beta z^{d_i-u_i}}{1+\beta}.
+\]
+All decimals in the proof denote exact rationals. The inequality of
+arithmetic and geometric means will be used on positive terms only.
+
+\lab{Exceptional rows.} We assign type E whenever the following estimates
+give a corrected mean of at least $0.841$.
+If $\sum u_i<m$, the upward terms alone give $\prod V_i\ge
+1/[z(1+\beta)^3]>1$. If every $\tau_i=0$ and $\sum u_i=m$, then
+$d_i\le u_i$ by (4), so again $\prod V_i\ge1$. The mean correction is at
+least $-0.159$. If $\tau_j\ge2$, keep the downward term at $j$ and the
+upward terms elsewhere. By (4), $\prod V_i\ge\beta/(1+\beta)^3>0.523^3$.
+The mean correction is $0.318$, giving the required estimate.
+
+\lab{Ordinary rows.} All remaining rows have a unique $j$ with $\tau_j=1$,
+so their mean correction is zero. Define $T=(z+\beta)/(1+\beta)$ and
+$U=(1+\beta z)/(1+\beta)$. By (4) there are just two possibilities. The
+table gives lower bounds $X_i$ for $V_i$ and their product.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Type & $\sum u_i$ & $X_j$ & $X_i$ for $i\ne j$ & $\prod X_i$\\
+\midrule
+A & $m+1$ & $(T/z)P_j$ & $P_i$ & $T$\\
+B & $m$ & $P_j$ & $U P_i$ & $U^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $d_i+\tau_i\le u_i$ in type A and $d_i+\tau_i\le u_i+1$ in
+type B. Hence the individual mean bounds are $T^{1/3}>0.796$ and
+$U^{2/3}>0.778$. To reach $4/5$ we now use that the same slot
+occurs in more than one partition.
+\hook{Five.empty\_row, Five.classify, Five.Ordinary}
+\newpage
+\topic{5\quad Moving one point}{Column comparison}
+If $N=0$, every row is of type E and (3) follows directly. Otherwise fix
+$x\in D$ and assign all points except $x$ to the three parts. There are
+three completions. In row $j$ put $x$ in slot $j$. In column $i$ the two
+off diagonal entries use identical endpoint sets, and the diagonal endpoint
+gains $x$. It follows that $L_i$ decreases by one on the diagonal and an
+existing extension cannot disappear.
+
+\lab{A column comparison.} In column $i$ compare row $i$ with a row $j\ne i$ of the same
+ordinary type. Write $X$ for the lower bound in row $j$ and $Y$ for that in row $i$. By the table and the integrality of the degrees, $r=Y/X$ has
+one of the following forms for some $a\in\mathbb Z$.
+\[
+ \begin{array}{c|cc}
+ &\text{extension status unchanged}&\text{extension appears}\\ \hline
+ \mathrm A&q^{-1}z^a&(T/q)z^a\\
+ \mathrm B&q^{-1}z^a&(Uq)^{-1}z^a.
+ \end{array}
+\]
+In the upper right entry the factor $1/z$ is absorbed into $a$.
+Let $D_{\rm A}=T$ and $D_{\rm B}=U^2$. In both cases
+\[
+ D_{\rm type}(2X+Y)^3\ \ge\ (12/5)^3 X^2Y. \tag{7}
+\]
+
+\lab{Exact numerical check.} Squaring bounds for $z=1/\sqrt{27}$ gives
+$0.192450\le z\le0.192451$. Hence
+$0.615098\le q\le0.6151$, $0.5057\le T\le0.505724$ and
+$0.6867\le U\le1$. Comparing the powers of $z$ with exponents $0,1$
+(and $-1$ for $T/q$) gives
+\[
+ \mathrm A:\ r\le0.8222\ \text{or}\ r\ge1.6,\qquad
+ \mathrm B:\ r\le0.5\ \text{or}\ r\ge1.6257 .
+\]
+For $d=0.5057$ or $0.6867^2$ respectively, let
+$P(r)=d(2+r)^3-(12/5)^3r$. Direct substitution at the indicated endpoints
+gives $P>0.001$ in all four cases, with negative derivative at the left
+endpoint and positive derivative at the right. For $s$ equal to either endpoint,
+\[
+ P(r)=P(s)+P'(s)(r-s)+d(r-s)^2(6+2s+r).
+\]
+All three terms are nonnegative on the corresponding side. This proves (7). In type B we also have
+$(r-5/8)(r-8/5)\ge0$, hence $(X+Y)^2\ge(2\cdot1.027)^2XY$.
+\hook{Five.latticeA, Five.latticeB, Five.latticePair, Five.gridPair}
+\newpage
+\topic{6\quad Combining the nine entries}{Grouping}
+We show that the three corrected row means sum to at least $12/5$ for
+every assignment of all points other than $x$.
+
+\lab{Three rows of type A or three of type B.} For each column $i$ the
+lower bounds are $X_i,X_i,Y_i$, in some order. Set $D_*=T$ or $U^2$
+according to the common type. Each row product is at least $D_*$.
+Multiplying (7) across columns gives
+\[
+ D_*^3\prod_i(2X_i+Y_i)^3
+ \ \ge\ (12/5)^9\prod_i X_i^2Y_i
+ \ \ge\ (12/5)^9D_*^3.
+\]
+Thus the product of the three column sums is at least $(12/5)^3$. Their
+arithmetic mean is at least $12/5$. Since the row corrections sum to zero,
+this proves the desired statement.
+
+\lab{Both A and B occur.} Choose an A row and a B row. In the column
+unaffected by either placement of $x$, the actual term $V_i$ is the same.
+Its A lower bound exceeds or equals the B lower bound divided by $U$.
+For a slot without extensions this follows immediately from the table. For
+an extending slot it follows from $TU\ge z$, equivalent to
+$\beta(1-z)^2\ge0$. The B row therefore has product at least $U$, and
+mean at least $U^{1/3}>0.88$. The other two row means are at least $0.778$
+each. This suffices.
+
+\lab{Exceptional rows.} Two E rows suffice since $2(0.841)+0.778>2.4$.
+One E with two A rows also suffices since $0.841+2(0.796)>2.4$.
+For one E with two B rows, pair their lower bounds by column. At least
+one column compares a diagonal to an off diagonal. In that column the
+pair sum is at least $2(1.027)$ times the geometric mean. In the other
+columns use twice the geometric mean. Multiplying the three inequalities
+and then using the arithmetic mean across columns gives a mean over the six
+entries of at least $(1.027\,U^2)^{1/3}>0.785$.
+Now $0.841+2(0.785)>2.4$.
+
+\lab{Conclusion.} Give the remaining points independent uniform labels and
+average the three completions. This restores the uniform partition law.
+Each slot has the law in (3), so (5) removes the correction and yields
+$\E V(R)\ge4/5$. Page 2 finishes the proof.\hfill$\square$
+\hook{Five.columns, Five.grouped, Five.assignments, Five.bridge, Five.uncharge}
+\newpage
+\topic{7\quad Scope and a limiting example}{Scope}
+\lab{Bounded sizes.} For an integer $m\ge0$, if $|A|\le m$ for all members and $n\le3m$, use
+$x=\rho/2$ in (1). This value is admissible since $3\rho^3/2=3/2-t\ge t$.
+As $x<1$ and $x+\rho>1$,
+\[
+ |\F|(\rho/2)^m\le\sum_{A\in\F}(\rho/2)^{|A|}
+ \le \tfrac54(3\rho/2)^{3m},\qquad
+ |\F|\le\tfrac54\left(\tfrac{27}4\rho^2\right)^m.
+\]
+The base in $m$ is about $4.88203$. We can sharpen the multiplier by using the antichain bound once.
+
+\lab{Separating the top layer.} Write $x=\rho/2$, $S_x=\sum_{A\in\F} x^{|A|}$
+and $T_x=x^m|\{A\in\F:|A|=m\}|$. This layer is an antichain.
+The weighted version of the antichain argument in \DF{} gives
+$T_x\le(x+\rho)^n$ by using the full interval separator degree with no blockers
+and applying the double count on page 2 with local factor one. Indeed any
+surviving repeated value in the argument on page 3 must be $A$, and no
+strict extension exists. The full separator degrees sum to at most $|A\setminus S|$,
+so the normalized product and hence the mean are at least one.
+For $|A|<m$ we have $x^m\le x x^{|A|}$. Thus
+\[
+ x^m|\F|\le (1-x)T_x+xS_x\le(1+x/4)(x+\rho)^n,
+ \qquad
+ |\F|\le\left(1+\frac{\rho}{8}\right)
+ \left(\frac{27}{4}\rho^2\right)^m.
+\]
+The multiplier is $1.106306\ldots$. This application still needs $n\le3m$.
+
+\lab{Why the present local estimate is nearly tight.} Take
+$\F=\{A,A\cup\{x\}\}$, $S=A$ and ground set $A\cup\{x\}$ with $x\notin A$.
+Without $x$ the two degrees are zero. With $x$ the upward degree is one and
+the downward degree is zero. In particular the coordinate of $x$ separates
+the two members, and no constant does. Therefore
+\[
+ \E V(R)=\frac{2q+T}{3q^{2/3}},\qquad
+ 1.24993<\frac{3q^{2/3}}{2q+T}<1.24994 .
+\]
+The second comparison follows by cubing with rational bounds on $z$.
+Any uniform coefficient obtained as the reciprocal of a lower bound in
+(3), keeping this score and requiring (3) for every $A,S$, must be larger
+than $1.24993$. This constrains that method alone. Estimates pooling
+different $A,S$ or changing the score could behave differently.
+
+\hook{Five.bounded\_ground, Five.top\_layer, Five.local\_limit}
+\newpage
+\topic{8\quad A covering inequality}{Covering partitions}
+We turn to a separate argument for Theorem B. In this part $k$ denotes
+the number of petals. First consider $T$ labels and $k\ge2$ functions
+$f_i$ from subsets of the labels to $\{0,1\}$. Assume every ordered
+partition $(J_1,\dots,J_k)$ of the labels, allowing empty parts, has
+$f_i(J_i)=1$ for some $i$.
+
+\lab{Lemma.} Write $\bar f_i(\ell)$ for the average value on all subsets
+of size $\ell$. Then
+\[
+ \boxed{\displaystyle \sum_{i=1}^k\sum_{\ell=0}^T\bar f_i(\ell)\ge T+1.} \tag{8}
+\]
+Each inner sum is the Lubell mass, or binomial norm, of the sets on which
+$f_i$ equals one. The deletion argument is closely related to
+\href{https://arxiv.org/pdf/1904.10292\#page=5}{Frankl's binomial norm inequality}.
+His cross dependence hypothesis on the zero families excludes any choice
+of disjoint sets. Here we only exclude a disjoint choice covering all labels.
+
+\lab{Proof.} At $T=0$ use the empty partition. For $T>0$ choose a slot
+$i$ such that
+\[
+ f_i(\varnothing)+\sum_{j\ne i} f_j([T])\ge1 .
+\]
+To see that this is possible, assign all labels to the first slot.
+If an empty slot gives a hit, choose that slot. If the first slot gives
+a hit, choose any other slot.
+
+Remove a uniformly random label $x$. For each subset $J$ of the remaining
+labels replace $f_i(J)$ by $f_i(J\cup\{x\})$. Restrict each other function
+to the remaining labels. These functions still hit every partition, by
+restoring $x$ to slot $i$. Induction bounds their total mass below by $T$.
+
+A uniform set of $\ell$ remaining labels is uniform among all $\ell$
+element sets after averaging over $x$. Restoring $x$ instead gives a
+uniform set of $\ell+1$ labels. The expected new mass is therefore the old
+mass minus the displayed sum. This proves (8).\hfill$\square$
+
+\lab{Why keep every size?} We will assign entire blocks of outsiders to
+slots. The degree test can change with the number of blocks in a slot.
+Inequality (8) keeps equal weight on every possible number of blocks.
+\hook{Windows.mass\_hit, Windows.mass\_miss, Windows.partition\_cover}
+\newpage
+\topic{9\quad Counting on one layer}{Block estimate}
+For fixed $k\ge3$ put
+\[
+ a=1-2/k,\quad u=a^{(k-2)/2},\quad z_k=a^{k/2},\quad
+ q_k=1-2u/k,\quad \rho_k=q_k^{1/k},\quad c_k=1+\rho_k. \tag{9}
+\]
+Thus $z_3=z$, $q_3=q$ and $\rho_3=\rho$. Let $\F_j$ be the layer of
+members of size $j$ in a family counted by $s_k(n)$. Put $N=n-j$.
+
+\lab{Finite bound.} Choose nonnegative integers $D,T,h,m,v,b$ with
+\[
+ kD+Th=N,\quad m\le j,\quad v+Tb\le m,\quad
+ kv+Tb+k>(k-2)m .
+\]
+Writing $R(m,r,d)=\binom{m+r}{d}/\binom{m+r}{m}$, we have
+\[
+ \boxed{\displaystyle |\F_j|\le\binom nj\frac{k}{T+1}
+      \sum_{\ell=0}^T R(m,D+\ell h,v+\ell b).} \tag{10}
+\]
+For the empty layer this holds trivially. Otherwise take uniform $A\in\F_j$,
+a uniform $S\subseteq A$ of size $j-m$ and, independently given $A$, a
+uniform $r$ element subset $P$ of the outsiders. Write $e(P)$ for the least
+degree of a rational polynomial equal to one at $A$ and zero on the other members of $\F_j[S,A\cup P]$.
+
+\lab{The marginal.} For $0\le d\le m$,
+\[
+ |\F_j|\Prb(e(P)\le d)\le\binom nj R(m,r,d).
+\]
+Indeed every member between fixed endpoints has exactly $m$ ones in
+the $m+r$ free coordinates. A squarefree monomial of degree $i\le d$
+there equals the sum of all its degree $d$ extensions divided by
+$\binom{m-i}{d-i}$. Thus at most $\binom{m+r}d$ independent point indicators
+can have degree at most $d$. The full layer has $\binom{m+r}m$ choices
+per interval. Each member occurs in $\binom jm\binom Nr$ intervals, proving
+the claim by counting incidences.
+
+\lab{The coupling.} Uniformly split the outsiders into $k$ ordered parts
+of size $D$ and $T$ labeled blocks of size $h$. Let $P_i(J)$ be part $i$
+with the blocks in $J$ added. Set $f_i(J)=\mathbf1_{\{e(P_i(J))\le v+b|J|\}}$.
+Each partition of the labels gives a partition of the outsiders. By
+\DF{}, Lemma 5, the degrees sum to at most $(k-2)m$. With no hit
+their sum would be at least $kv+Tb+k$, a contradiction. Thus (8) applies. Each fixed $P_i(J)$ is uniform of
+its size. Take expectations in (8) and apply the marginal bound.\hfill$\square$
+\hook{Windows.lower\_tail, Windows.packed, Windows.block\_layer \enspace (three petals)}
+\newpage
+\topic{10\quad Integer choices and limits}{Asymptotic estimate}
+Let $G_k=ku\sqrt{q_k}$ and fix $\lambda>0$. Write $N=kr+s$, $0\le s<k$.
+Set $m=k\lfloor ur/(kq_k)\rfloor$ and $d=am$. We show, uniformly for
+$j\ge m$ as $N\to\infty$,
+\[
+ |\F_j|\le(C_k(\lambda)+o(1))\binom nj\rho_k^N,\qquad
+ C_k(\lambda)=G_k e^{\lambda/k}\frac{1-e^{-\lambda}}{\lambda}.\tag{11}
+\]
+
+\lab{The central ratio.} Put $p=2/k$. In $R(m,r,d)=m!r!/(d!(m+r-d)!)$
+the principal exponential term of Stirling's formula has logarithm
+\[
+ F(y)=y\log y+r\log r-ay\log(ay)-(r+py)\log(r+py)
+\]
+at $y=m$. At $y_*=ur/q_k$, we have $y_* /(r+py_*)=u=a^{a/p}$,
+so $F'(y_*)=0$ and $F(y_*)=r\log q_k$. Since $F''(y)=pr/(y(r+py))$
+is $O_k(1/r)$ within $k$ of $y_*$, rounding costs $O_k(1/r)$ in the
+exponent. The square root term is $\sqrt{r/(a(r+pm))}$. Thus
+\[
+ R(m,r,d)=(\sqrt{q_k/a}+o(1))q_k^r,\quad
+ \frac{R(m,r+A,d+B)}{R(m,r,d)}\longrightarrow q_k^A z_k^{-B}
+\]
+for fixed integers $A,B$. Increasing $r$ by one multiplies the ratio by
+$(r+1)/(r+m-d+1)\to q_k$. Increasing $d$ with $m$ fixed gives the factor
+$(r+m-d)/(d+1)\to 1/z_k$.
+
+\lab{The shifts.} Fix $T>0$ coprime to $k$. For each residue $s$, choose
+positive $h,b$ with $Th\equiv s$ and $Tb\equiv1$ modulo $k$. Take
+\[
+ D=r+(s-Th)/k,\qquad v=d-(k-1+Tb)/k.
+\]
+These are integers. For large $r$ they satisfy (10), since $kv+Tb+k=
+(k-2)m+1$. The shifts at level $\ell$ are $s/k+h(\ell-T/k)$ and
+$-(k-1)/k+b(\ell-T/k)$. Divide (10) by $\binom nj\rho_k^N$ and use
+$k\sqrt{q_k/a}\,z_k^{(k-1)/k}=G_k$. The resulting upper limit is at most
+\[
+ \frac{G_k}{T+1}\sum_{\ell=0}^T (q_k^h z_k^{-b})^{\ell-T/k}. \tag{12}
+\]
+\newpage
+\topic{11\quad Passing to the limit}{Uniform constants}
+\lab{Density.} The number $\log q_k/\log z_k$ is irrational. Otherwise
+$q_k^A=z_k^B$ for positive integers $A,B$. For even $k=2d'$ the two
+numbers have reduced denominator $(d')^{d'}$, with numerators
+$(d')^{d'}-(d'-1)^{d'-1}$ and $(d'-1)^{d'}$. For odd $k$, $a$ is not
+a rational square, since $k-2$ and $k$ are coprime and cannot both be
+squares. The norms of $q_k,z_k$ in $\mathbb Q(\sqrt a)$ are
+\[
+ 1-\frac{4(k-2)^{k-2}}{k^k},\qquad -\frac{(k-2)^k}{k^k},
+\]
+both with reduced denominator $k^k$. In either case comparing denominators
+forces $A=B$, impossible since $q_k-z_k=1-u>0$.
+
+Write $h=h_0+ki$ and $b=b_0+kj$ in the required residue classes, using
+$j$ here only as a shift index. Density of irrational rotations makes
+$h\log q_k-b\log z_k$ arbitrarily close to $-\lambda/T$. Indeed take $i$
+arbitrarily large and approximate the required residue modulo $k\log z_k$.
+The correcting integer $j$ can then be taken positive. First take the upper
+limit in each residue for fixed choices. Next take the infimum using
+density. Finally let $T$ grow through integers coprime to $k$. The sum
+in (12) becomes $G_k\int_0^1 e^{-\lambda(y-1/k)}\,dy$, proving (11).
+The bound depends only on $N$ once the layer admits $m$.
+
+\lab{Summation.} On $n/4\le j\le3n/4$, $m\le uN/(kq_k)\le j$
+because $5u\le k$, directly for $k=3,4$ and trivially thereafter.
+The two tails together contribute at most $2((4/3)3^{1/4})^n$, by using
+the weight $(1/3)^j$ on the small layers and complementing for the large
+ones. This base is below $c_k$, using $q_k\ge1/2$ for $k\ge4$. Summing
+(11) therefore gives $\limsup s_k(n)/c_k^n\le C_k(\lambda)$.
+
+\lab{Constants.} We have $C_3(43/20)<1.14302$ and $C_4(18/5)<1.15105$.
+For $k\ge5$, $C_k(k)< e u\sqrt{q_k}$. Write $y=1/k\le1/5$.
+Then $L=(\log u)'=-\log(1-2y)/(2y^2)-1/y\ge1$, and $u\le(3/5)^{3/2}<1/2$.
+Thus $(\log(u\sqrt{q_k}))'=(L(1-3yu)-u)/(1-2yu)>0$. At $k=5$
+the upper estimate is below $1.14$. Page 16 gives the rational checks.
+This proves Theorem B.\hfill$\square$
+\newpage
+\topic{12\quad Finite applications}{Examples and restricted families}
+\lab{Maximum member size.} For three petals suppose $|A|\le M$ for all
+members and $n\le3M$. With $B=27\rho^2/4$ and $C=C_3(43/20)$,
+\[
+ \boxed{\displaystyle |\F|\le
+   \left(\frac{C\sqrt{3/(4\pi)}}{1-\rho/2}+o(1)\right)
+                  \frac{B^M}{\sqrt M}.} \tag{13}
+\]
+The coefficient tends to $0.971653\ldots$. This saves a factor of order
+$\sqrt M$ compared with page 8 at the same base $B$.
+
+Pad to $3M$ points. Let $x=\rho/2$ and $L=\lceil4M/5\rceil$.
+For $L\le j\le M$ the uniform estimate (11) applies since $N\ge2M$
+and $m\le N/3\le j$. Descending one layer multiplies
+$\binom{3M}j\rho^{3M-j}$ by $\rho j/(3M-j+1)\le x$. These layers
+contribute at most
+\[
+ \frac{C+o(1)}{1-x}\binom{3M}M\rho^{2M}.
+\]
+For $j<L$ the weighted antichain bound on page 8 gives
+$|\F_j|\le (x+\rho)^{3M}x^{-j}=B^M x^{M-j}$. Their sum is at most
+$B^M x^{M-L+1}/(1-x)$. Stirling's formula gives
+$\binom{3M}M\rho^{2M}\sim\sqrt{3/(4\pi M)}B^M$, proving (13).
+
+\lab{Finite examples for three petals.} These follow directly from (10).
+Here $M=n$ allows all sizes.
+\begin{center}
+\begin{tabular}{@{}rrll@{}}
+\toprule
+$n$ & $M$ & Reference expression & New upper bound\\
+\midrule
+1000 & 1000 & $1.25\,c_3^{1000}$ & $1.23730376\,c_3^{1000}$\\
+3000 & 3000 & $1.25\,c_3^{3000}$ & $1.23060526\,c_3^{3000}$\\
+300 & 100 & $(1+\rho/8)B^{100}$ & $0.10419759\,B^{100}$\\
+3000 & 1000 & $(1+\rho/8)B^{1000}$ & $0.03273366\,B^{1000}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $N<1000$ choose $(h,b)=(1,0)$, otherwise $(4,1)$. Take the least
+$T\ge2$ or $T\ge5$, respectively, with $3\mid N-Th$. Set
+$D=(N-Th)/3$, $w=\lfloor N/(\sqrt{27}-2)\rfloor$ and
+$v=\min(\lfloor(w-Tb-1)/3\rfloor,\lfloor(j-Tb-2)/3\rfloor)$,
+$m=3v+Tb+2$. Round each bound down and cap it at $\binom nj$.
+Use just the cap if $D$ or $v$ is negative. Sum for $0\le j\le M$.
+\hook{Windows.block\_sp, Windows.block\_padded \enspace / \enspace direct.py}
+\newpage
+\topic{13\quad Explicit starting sizes}{Effective estimates}
+\lab{Corollary.} For three petals, $s_3(n)<Kc_3^n$ whenever $n\ge n_0$
+in any row of this table. These are sufficient starting sizes.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n_0$ & $K$ & $h$ & $b$ & $T_0$\\
+\midrule
+$391\,200$ & 1.21 & 4 & 1 & 6\\
+$12\,050\,000$ & 1.17 & 7 & 2 & 19\\
+$3\,944\,000\,000$ & 1.15 & 17 & 5 & 96\\
+$7.46\cdot10^{31}$ & 1.14302 & 1\,018\,085 & 300\,233 & 1\,401\,918\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lab{Choice in (10).} Work on $n/4\le j\le3n/4$ and put $N=n-j$.
+Among the three integers $T_0-1,T_0,T_0+1$ take $T$ with $Th\equiv N$
+modulo three. This is possible since $3\nmid h$. Set
+\[
+ m_*=\frac{N}{\sqrt{27}-2},\quad r_*=\frac N3,\quad
+ d_*=\frac{m_*}3,\quad w_*=m_*+r_*-d_*.
+\]
+Choose $m$ nearest to $m_*$ in the residue class $Tb+2$ modulo three.
+Take $D=(N-Th)/3$ and $v=(m-Tb-2)/3$. For $x=\ell-T/3$ the four
+factorial arguments in $R$ are $m$ and
+\[
+ r=r_*+hx,\qquad d=m/3-2/3+bx,\qquad w=m+r-d.
+\]
+Since $|m-m_*|\le3/2$ and $0\le b\le h$, all four shifts are bounded in
+absolute value by $W=2Th/3+2\le n/200$. Using $0.31N<m_*<0.32N$ gives
+$m\le j$, $d\le m$, and along the whole segment from the starred to the
+actual arguments we have $m,r,w\ge n/16$ and $d\ge n/50$.
+The table gives $4Th\le n$ and $Tb+2+3/2\le3n/40<m_*$.
+Thus $D,v\ge0$, $v+Tb\le m$ and $3v+Tb+3=m+1$, as required.
+
+\lab{The tangent estimate.} Write $f(y)=y\log y$ and
+$F=f(m)+f(r)-f(d)-f(w)$. At the starred point $F=r_*\log q$ by page 11.
+With $w=m+r-d$, its gradient there is $(\log t,\log q,-\log z)$.
+The displacement in $m$ cancels since $z=t^3$. The linear approximation is
+\[
+ \frac N3\log q+\frac23\log z-x\delta,\qquad
+ \delta=b\log z-h\log q. \tag{14}
+\]
+\newpage
+\topic{14\quad Bounding the error}{Error bounds}
+Convexity of $f$ lets us drop the remainders for $-f(d)$ and $-f(w)$
+in an upper bound. Since $f''(y)=1/y$, the two numerator remainders
+sum to at most $(18+8W^2)/n$, using $3/2$ for the shift of $m$.
+The logarithm of $\sqrt{mr/(dw)}$ changes by at most
+$(3\cdot16+50)W/(2n)=49W/n$.
+
+For a positive integer $a$, the error in approximating $\log(a!)$ by
+$f(a)-a+\tfrac12\log(2\pi a)$ lies between zero and $1/(12a)$
+by \href{https://dlmf.nist.gov/5.11\#ii}{Stirling's remainder bound}.
+Thus the two numerator errors add at most $8/(3n)$ and the denominator
+errors can be dropped. The square root at the starred point equals
+$G=\sqrt{3q}$. Since $3z^{2/3}=1$, (10) and (14) give
+\[
+ \frac{|\F_j|}{\binom nj\rho^N}
+ \ \le\ e^E\frac{G}{T+1}\sum_{\ell=0}^T e^{-(\ell-T/3)\delta},
+ \qquad E=\frac{8W^2+49W+21}{n}. \tag{15}
+\]
+
+\lab{Averaging the residues.} For $s=Th\bmod 3$, let $A_s$ be the
+right side of (15) at $n_0$ with $e^E$ replaced by $1/(1-E)$.
+Here $0<E<1$, so this bounds the same residue for every $n\ge n_0$.
+With $y=q^h/z^b$, the mean of the exponential terms is
+$y^{-T/3}(1+y+\cdots+y^T)/(T+1)$.
+
+Let $p_s$ be the total weight of $N\equiv s$ in
+$\binom nN\rho^N/c_3^n$. Put $u_s=p_s-1/3$, indexing cyclically.
+Adding one trial gives $u'_s=(u_s+\rho u_{s-1})/(1+\rho)$, whence
+\[
+ \sum_s (u'_s)^2=\frac{1-\rho+\rho^2}{(1+\rho)^2}\sum_s u_s^2
+ <(3/5)^2\sum_s u_s^2
+\]
+when the vector is nonzero, using $\sum u_s=0$ and $17/20<\rho<1$.
+Initially the sum is $2/3$, so $p_s\le1/3+(3/5)^n$.
+
+Each $A_s<2$. Extending the middle estimate over all $N$ and adding
+the two tails from page 12 gives a multiplier at most
+\[
+ (A_0+A_1+A_2)/3+6(3/5)^n+2(0.95)^n .
+\]
+The last two terms total less than $10^{-10}$ for $n\ge1000$.
+With this allowance, \texttt{threshold.py} and \texttt{dyadic.py} enclose
+the four results from above by $1.209997765353$, $1.169999308100$,
+$1.149999737089$ and $1.143019999986$, respectively.\hfill$\square$
+\newpage
+\topic{15\quad Sources and verification}{Sources and verification}
+\lab{Scope.} The minimum family size forcing a sunflower in Erd\H os
+problem 857 is $m(n,k)=s_k(n)+1$. The multiplier leaves the bound on
+$\limsup s_k(n)^{1/n}$ unchanged. Formula (13) requires $n\le3M$.
+Erd\H os problem 20 allows an unrestricted ground set.
+
+\lab{Sources.} \DF{} is Stefano Della Fiore,
+\href{https://www.alphaxiv.org/abs/2612.sunflower-problem-improved-bounds}{\emph{Improved bounds for the Erd\H os--Szemer\'edi sunflower problem}},
+19 December 2026, \href{https://doi.org/10.5281/zenodo.25411724}{DOI 10.5281/zenodo.25411724}. We use the polynomial separators and dimension count
+of Lemma 4, the local degree sum of Lemma 5, and the base in Theorem 2.
+Our formal proofs import the
+\href{https://github.com/stedellafiore/sunflower-lean/tree/d7abd36b21b9ba027e3d421a125535dccd6275b7}{Lean companion at d7abd36b}.
+Earlier bounds include those of
+\href{https://arxiv.org/abs/1606.09575}{Naslund and Sawin},
+\href{https://arxiv.org/abs/2606.30593}{Ahmadi and Norouzi}
+and \href{https://arxiv.org/abs/2610.26686}{Buci\'c, He and Lee}.
+
+For the method of (8), see Peter Frankl,
+\href{https://arxiv.org/abs/1904.10292}{\emph{Extremal set theory for the binomial norm}},
+Theorem 1.6 and (1.17). For the partition condition see
+\href{https://arxiv.org/abs/1804.03581}{Frankl and Kupavskii}, page 2.
+The homogeneous monomial count in (10) uses the elementary inclusion
+matrix identity proved on page 10.
+
+\lab{Numerical certificates.} For $0<x\le4$ use
+\[
+ U(x)=\sum_{i=0}^{24}\frac{x^i}{i!}
+      +\frac{x^{25}}{25!}\frac{1}{1-x/26}>e^x.
+\]
+Since $1-e^{-x}\le1-1/U(x)$, this gives rational upper bounds in
+(11) after squaring. Use $\sqrt3<1.732051$ and
+$0.46475<(3/5)^{3/2}$. The script \texttt{constants.py} checks the
+fractions. For the finite examples \texttt{direct.py} sums integer floors
+and uses $\rho>0.85044950643$, checked via $27(1-\rho^3)^2=4$.
+
+\lab{Verification boundary.} Lean checks Theorem A, the estimates on page 8,
+(8), the three-petal case of (10) and its sum, and (15) under the stated
+layer hypotheses. The general case of (10), the limits, (13) and residue
+averaging are paper arguments. The numerical checks use exact arithmetic
+outside Lean. AI systems assisted with the
+mathematics, formalization, code and review. Independent human refereeing
+and public priority remain open.
+\hook{\href{https://github.com/SproutSeeds/sunflower-lean/tree/erdos-857-v1.0.0}{Companion v1.0.0}\enspace / \enspace Scale.equation15}
+\end{document}
